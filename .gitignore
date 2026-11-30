@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Env / secrets
+.env
+
+# Local export output (never commit real or demo exports)
+/exports/
+/exports-test/
+
+# OS
+.DS_Store
+Thumbs.db
