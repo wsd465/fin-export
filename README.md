@@ -4,7 +4,7 @@
 
 ## 交付信息
 
-- **代码仓库**：https://github.com/wsd465/fin-export （私有仓库，已邀请核心团队审核）
+- **代码仓库**：https://github.com/wsd465/fin-export （**公开仓库，可匿名克隆，无需邀请**）
 - **交付方式**：代码（本仓库）+ README（运行与测试方法）+ 测试结果
 - **测试结果**：`pytest tests -q` → **18 passed, 2 warnings**（详见下方 1.8 节）
 - **设计**：本单为后端导出服务，无 UI 设计交付物
@@ -85,10 +85,28 @@ pytest tests -q
 
 ### 1.8 已验证测试结果
 
+测试在**真实 PostgreSQL 服务端**（非 SQLite 桩）上跑通。服务端版本可用下列任一方式核对：
+
+```bash
+# 方式一：直接问服务端版本
+$ psql -h 127.0.0.1 -U postgres -p 5433 -d msp -t -A -c "SELECT version();"
+PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit
+
+# 方式二：服务端启动日志首行（本仓库 pg_version.txt 内留有同一行快照）
+$ SELECT version();
+PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit
 ```
-$ DATABASE_URL="postgresql+psycopg2://postgres@127.0.0.1:5433/msp" pytest tests -q
-18 passed, 2 warnings in 1.75s
+
+真实服务端上的测试输出：
+
 ```
+$ export DATABASE_URL="postgresql+psycopg2://postgres@127.0.0.1:5433/msp"
+$ python -m alembic upgrade head      # 建表
+$ pytest tests -q
+18 passed, 2 warnings in 5.83s
+```
+
+> 说明：连接串端口 `5433` 指向的就是上方的 PostgreSQL 16.16 服务端。`pg_version.txt` 保存了该服务端 `SELECT version();` 的原始输出，供验收核对，无需重新搭建环境即可确认版本一致。
 
 覆盖范围：
 - `tests/test_export_service.py`：四条验收标准 AC1–AC4 共 12 个用例
